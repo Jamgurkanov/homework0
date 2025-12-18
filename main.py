@@ -1,6 +1,7 @@
 import flet as ft
 from db import main_db
 
+
 def main(page: ft.Page):
     page.title = "To-Do List"
     page.theme_mode = ft.ThemeMode.LIGHT
@@ -15,6 +16,10 @@ def main(page: ft.Page):
                 create_task_row(task_id, task_text, completed)
             )
         page.update()
+
+    def toggle_task(task_id, is_completed):
+        main_db.update_task(task_id, completed=int(is_completed))
+        load_tasks()
 
     def create_task_row(task_id, task_text, completed):
         task_field = ft.TextField(
@@ -38,26 +43,12 @@ def main(page: ft.Page):
             task_field.read_only = True
             load_tasks()
 
-        edit_button = ft.IconButton(
-            icon=ft.Icons.EDIT,
-            on_click=enable_edit
-        )
-
-        save_button = ft.IconButton(
-            icon=ft.Icons.SAVE,
-            on_click=save_task
-        )
-
         return ft.Row([
             checkbox,
             task_field,
-            edit_button,
-            save_button
+            ft.IconButton(icon=ft.Icons.EDIT, on_click=enable_edit),
+            ft.IconButton(icon=ft.Icons.SAVE, on_click=save_task),
         ])
-
-    def toggle_task(task_id, is_completed):
-        main_db.update_task(task_id, completed=int(is_completed))
-        load_tasks()
 
     def add_task(_):
         if task_input.value:
@@ -68,10 +59,6 @@ def main(page: ft.Page):
     def set_filter(value):
         nonlocal filter_type
         filter_type = value
-        load_tasks()
-
-    def clear_completed(_):
-        main_db.delete_completed_tasks()
         load_tasks()
 
     task_input = ft.TextField(
@@ -87,36 +74,16 @@ def main(page: ft.Page):
 
     filter_buttons = ft.Row(
         [
-            ft.ElevatedButton(
-                "Все",
-                icon=ft.Icons.ALL_INBOX,
-                on_click=lambda e: set_filter("all")
-            ),
-            ft.ElevatedButton(
-                "Ожидают",
-                icon=ft.Icons.WATCH_LATER,
-                on_click=lambda e: set_filter("uncompleted")
-            ),
-            ft.ElevatedButton(
-                "Готово",
-                icon=ft.Icons.CHECK_BOX,
-                on_click=lambda e: set_filter("completed")
-            ),
+            ft.ElevatedButton("Все", on_click=lambda e: set_filter("all")),
+            ft.ElevatedButton("Ожидают", on_click=lambda e: set_filter("uncompleted")),
+            ft.ElevatedButton("Готово", on_click=lambda e: set_filter("completed")),
         ],
         alignment=ft.MainAxisAlignment.SPACE_EVENLY
-    )
-
-    clear_button = ft.ElevatedButton(
-        "Очистить выполненные",
-        icon=ft.Icons.DELETE_FOREVER,
-        icon_color=ft.Colors.RED,
-        on_click=clear_completed
     )
 
     page.add(
         ft.Row([task_input, add_button]),
         filter_buttons,
-        clear_button,
         task_list
     )
 
